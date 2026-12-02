@@ -165,6 +165,14 @@ footer{color:var(--muted);font-size:12px;margin:16px 0 4px;line-height:1.6}
 .hidden{display:none!important}
 /* ---- Ideas panel ---- */
 .nfa{font-size:12px;font-weight:650;color:#1b1300;background:var(--warn);border-radius:999px;padding:3px 10px;white-space:nowrap}
+
+#ideasToggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:0 0 10px;padding:6px 2px;min-height:44px;background:none;border:0;border-radius:8px;color:inherit;font:inherit;text-align:left;cursor:pointer}
+#ideasToggle:hover{border-color:transparent}
+#ideasToggle:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#ideasToggle .chev{display:inline-block;width:.55em;height:.55em;margin-left:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);vertical-align:.15em;transition:transform .15s ease}
+#ideasPanel.open #ideasToggle .chev{transform:rotate(45deg);vertical-align:.05em}
+#ideasPanel:not(.open) #ideasBody{display:none}
+#ideasPanel:not(.open) #ideasToggle{margin-bottom:0}
 .conc{background:#1b2235;border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:8px;padding:10px 12px;margin:0 0 12px;font-size:13px;color:#cfd6e6}
 .conc.high{border-left-color:var(--down)} .conc.med{border-left-color:var(--warn)} .conc.low{border-left-color:var(--up)}
 .conc p{margin:6px 0} .conc ul{margin:6px 0 2px;padding-left:20px} .conc li{margin:3px 0}
@@ -260,16 +268,6 @@ footer{color:var(--muted);font-size:12px;margin:16px 0 4px;line-height:1.6}
     </div>
   </section>
 
-  <section class="panel" id="ideasPanel" style="margin-top:12px">
-    <div class="panel-h">
-      <h2>Ideas</h2>
-      <span class="nfa" title="General education, not a recommendation">Ideas, not financial advice</span>
-    </div>
-    <div class="notice" style="margin-bottom:12px"><b>Ideas, not financial advice.</b> Ripple effects shows companies that tend to move with your holdings through supply, customer, partner or competitor links; the other groups are starting points that lean away from single-stock risk. None are recommendations to buy or sell, and they don’t know your full finances, taxes or goals. Facts were checked on Oct 28, 2026 (Ripple effects) and Oct 3, 2026 (other groups) against company reports, fund sponsors and major news; there are no price targets. Prices below are live from the same feed as the watchlist and may be delayed. Check with a licensed advisor or tax pro before acting.</div>
-    <div id="ideasBox"></div>
-    <div class="sub" style="margin-top:10px">“Add to watchlist” puts the ticker in your watchlist table (and the ticker tape); remove it there with ✕. “Chart” opens it in the chart panel. Role tags: <b>core</b> = broad, diversified building block; <b>growth</b> = established company, higher swings; <b>speculative</b> = small position size only, can fall hard.</div>
-  </section>
-
   <section class="panel" style="margin-top:12px">
     <div class="panel-h">
       <h2>Holdings (lots) — editable</h2>
@@ -287,6 +285,18 @@ footer{color:var(--muted);font-size:12px;margin:16px 0 4px;line-height:1.6}
       </table>
     </div>
     <div class="sub" style="margin-top:8px">Edits save automatically. CSV columns: <code>symbol,shares,cost_basis</code> (required) plus optional <code>buy_date</code> (YYYY-MM-DD) and <code>note</code>. Several rows with the same symbol are treated as separate lots. “Held” is a rough long/short-term hint (&gt;1 year from the date entered), not tax advice.</div>
+  </section>
+
+  <section class="panel" id="ideasPanel" style="margin-top:12px">
+    <button type="button" class="panel-h" id="ideasToggle" aria-expanded="false" aria-controls="ideasBody">
+      <h2>Ideas <span class="chev" aria-hidden="true"></span></h2>
+      <span class="nfa" title="General education, not a recommendation">Ideas, not financial advice</span>
+    </button>
+    <div id="ideasBody">
+    <div class="notice" style="margin-bottom:12px"><b>Ideas, not financial advice.</b> Ripple effects shows companies that tend to move with your holdings through supply, customer, partner or competitor links; the other groups are starting points that lean away from single-stock risk. None are recommendations to buy or sell, and they don’t know your full finances, taxes or goals. Facts were checked on Oct 28, 2026 (Ripple effects) and Oct 3, 2026 (other groups) against company reports, fund sponsors and major news; there are no price targets. Prices below are live from the same feed as the watchlist and may be delayed. Check with a licensed advisor or tax pro before acting.</div>
+    <div id="ideasBox"></div>
+    <div class="sub" style="margin-top:10px">“Add to watchlist” puts the ticker in your watchlist table (and the ticker tape); remove it there with ✕. “Chart” opens it in the chart panel. Role tags: <b>core</b> = broad, diversified building block; <b>growth</b> = established company, higher swings; <b>speculative</b> = small position size only, can fall hard.</div>
+      </div>
   </section>
 
   <section class="panel" style="margin-top:12px">
@@ -1045,6 +1055,17 @@ $("#resetAll").addEventListener("click", () => {
   watchlist = clone(DEFAULT_WL); lots = clone(DEFAULT_LOTS); save(LS.wl, watchlist); save(LS.lots, lots);
   renderLots(); renderAll(); loadTape(); refresh();
 });
+
+const LS_IDEAS_OPEN = "td.v1.ideasOpen";
+function ideasIsOpen(){ return load(LS_IDEAS_OPEN, false) === true; }
+function setIdeasOpen(on){
+  const p = $("#ideasPanel"), t = $("#ideasToggle");
+  if (p) p.classList.toggle("open", !!on);
+  if (t) t.setAttribute("aria-expanded", on ? "true" : "false");
+  save(LS_IDEAS_OPEN, !!on);
+}
+$("#ideasToggle")?.addEventListener("click", () => setIdeasOpen(!ideasIsOpen()));
+setIdeasOpen(ideasIsOpen());
 
 // ---------- boot ----------
 $("#footNote").innerHTML = `Prices are informational only and may be delayed or wrong; verify in your brokerage before trading. Day P&amp;L uses (last − previous close) × shares for every lot, including lots bought today. Market-hours check uses New York time and doesn’t know exchange holidays. Watchlist, holdings and keys live in this browser’s localStorage only — use Export CSV as a backup. On iPhone: Share → Add to Home Screen. Safari can clear data for websites you haven’t opened in 7 days; the Home Screen app is exempt, and your CSV in Files is the real backup.`;
